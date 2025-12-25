@@ -9,6 +9,7 @@ app.use(express.json());
 app.get("/", (req, res) => {
   res.send("This is home Page");
 });
+
 app.use("/auth", authRoute);
 
 const PORT = process.env.PORT || 3000;

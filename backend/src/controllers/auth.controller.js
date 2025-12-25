@@ -121,8 +121,31 @@ const login = async (req, res) => {
   }
 };
 
-// logout controller 
-const logout = async (req, res) => {
+const updateProfile = async (req, res) => {
+  try {
+    const { profilePic } = req.body;
+    if (!profilePic)
+      return res.status(400).json({ message: "Profile pic is required" });
+
+    const userId = req.user._id;
+
+    const uploadResponse = await cloudinary.uploader.upload(profilePic);
+
+    const updatedUser = await User.findByIdAndUpdate(
+      userId,
+      { profilePic: uploadResponse.secure_url },
+      { new: true }
+    );
+
+    res.status(200).json(updatedUser);
+  } catch (error) {
+    console.log("Error in update profile:", error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+// logout controller
+const logout = async (_, res) => {
   try {
     return res.status(200).json({
       success: true,
@@ -130,11 +153,11 @@ const logout = async (req, res) => {
     });
   } catch (error) {
     console.log(error);
-     return res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: `Internal server Error`,
     });
   }
-}
+};
 
-module.exports = { signup, login, logout };
+module.exports = { signup, login, updateProfile, logout };
